@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record model="ir.ui.view" id="commission_form_inherit_sale_commission_rule_base">
+        <field name="name">commission form inherit sale commission rule base</field>
+        <field name="model">commission</field>
+        <field name="inherit_id" ref="commission_oca.commission_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='section_ids']/list" position="inside">
+                <field name="amount_base_type" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
