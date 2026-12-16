@@ -18,6 +18,20 @@ class CommissionSection(models.Model):
     )
 
 
+class CommissionItem(models.Model):
+    _inherit = "commission.item"
+
+    amount_base_type = fields.Selection(
+        selection=[
+            ("gross_amount", "Sale/Invoice Amount"),
+            ("net_amount", "Margin (Amount - Cost)"),
+        ],
+        string="Individual Base",
+        help="If set, this base will be used instead of the commission's "
+        "base for calculating this specific item.",
+    )
+
+
 class Commission(models.Model):
     _inherit = "commission"
 
@@ -58,4 +72,55 @@ class CommissionLineMixin(models.AbstractModel):
             # For section commission, pass product and quantity to calculate_section
             # so each section can use its own base type
             return commission.calculate_section(subtotal, product, quantity)
+        elif commission.commission_type == "product":
+            # For product criteria commission (commission.item), check individual base
+            # The calling model should pass the commission_item in context or we need
+            # to find it. For now we use the commission's base as default.
+            # This will be overridden by the specific line models that know the item.
+            if commission.amount_base_type == "net_amount":
+                subtotal = max([0, subtotal - product.standard_price * quantity])
+            # Commission item logic is handled in the specific line compute methods
+            return 0.0
         return 0.0
+
+
+class SaleOrderLineAgent(models.Model):
+    _inherit = "sale.order.line.agent"
+
+    def _get_commission_amount(self, commission, subtotal, product, quantity):
+        """Override to handle commission.item individual base."""
+        self.ensure_one()
+        if product.commission_free or not commission:
+            return 0.0
+        if commission.commission_type == "product" and self.applied_commission_item_id:
+            # Use item's individual base if set, otherwise use commission's base
+            item = self.applied_commission_item_id
+            amount_base_type = item.amount_base_type or commission.amount_base_type
+            if amount_base_type == "net_amount":
+                subtotal = max([0, subtotal - product.standard_price * quantity])
+            if item.commission_type == "fixed":
+                return subtotal * (item.fixed_amount / 100.0)
+            elif item.commission_type == "percentage":
+                return subtotal * (item.percent_amount / 100.0)
+        return super()._get_commission_amount(commission, subtotal, product, quantity)
+
+
+class AccountInvoiceLineAgent(models.Model):
+    _inherit = "account.invoice.line.agent"
+
+    def _get_commission_amount(self, commission, subtotal, product, quantity):
+        """Override to handle commission.item individual base."""
+        self.ensure_one()
+        if product.commission_free or not commission:
+            return 0.0
+        if commission.commission_type == "product" and self.applied_commission_item_id:
+            # Use item's individual base if set, otherwise use commission's base
+            item = self.applied_commission_item_id
+            amount_base_type = item.amount_base_type or commission.amount_base_type
+            if amount_base_type == "net_amount":
+                subtotal = max([0, subtotal - product.standard_price * quantity])
+            if item.commission_type == "fixed":
+                return subtotal * (item.fixed_amount / 100.0)
+            elif item.commission_type == "percentage":
+                return subtotal * (item.percent_amount / 100.0)
+        return super()._get_commission_amount(commission, subtotal, product, quantity)

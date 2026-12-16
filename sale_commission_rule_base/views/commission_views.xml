@@ -10,4 +10,42 @@
             </xpath>
         </field>
     </record>
+
+    <record
+        model="ir.ui.view"
+        id="commission_item_form_inherit_sale_commission_rule_base"
+    >
+        <field
+            name="name"
+        >commission item form inherit sale commission rule base</field>
+        <field name="model">commission.item</field>
+        <field
+            name="inherit_id"
+            ref="sale_commission_oca_product_criteria.commission_item_form_view"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='commission_rule_base']" position="inside">
+                <field name="amount_base_type" />
+            </xpath>
+        </field>
+    </record>
+
+    <record
+        model="ir.ui.view"
+        id="commission_item_tree_inherit_sale_commission_rule_base"
+    >
+        <field
+            name="name"
+        >commission item tree inherit sale commission rule base</field>
+        <field name="model">commission.item</field>
+        <field
+            name="inherit_id"
+            ref="sale_commission_oca_product_criteria.commission_item_tree_view"
+        />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='based_on']" position="after">
+                <field name="amount_base_type" />
+            </xpath>
+        </field>
+    </record>
 </odoo>

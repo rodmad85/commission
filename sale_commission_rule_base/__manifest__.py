@@ -7,7 +7,7 @@
     "author": "Madooit,Odoo Community Association (OCA)",
     "category": "Invoicing",
     "license": "AGPL-3",
-    "depends": ["commission_oca"],
+    "depends": ["commission_oca", "sale_commission_oca_product_criteria"],
     "website": "https://github.com/OCA/commission",
     "maintainers": ["rodmad85"],
     "data": [

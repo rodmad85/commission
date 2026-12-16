@@ -18,16 +18,19 @@ msgstr ""
 
 #. module: sale_commission_rule_base
 #: model:ir.model.fields,field_description:sale_commission_rule_base.field_commission_section__amount_base_type
+#: model:ir.model.fields,field_description:sale_commission_rule_base.field_commission_item__amount_base_type
 msgid "Individual Base"
 msgstr "Base Individual"
 
 #. module: sale_commission_rule_base
 #: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_section__amount_base_type__gross_amount
+#: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_item__amount_base_type__gross_amount
 msgid "Sale/Invoice Amount"
 msgstr "Valor da Venda/Fatura"
 
 #. module: sale_commission_rule_base
 #: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_section__amount_base_type__net_amount
+#: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_item__amount_base_type__net_amount
 msgid "Margin (Amount - Cost)"
 msgstr "Margem (Valor - Custo)"
 
@@ -39,3 +42,12 @@ msgid ""
 msgstr ""
 "Se definido, esta base será usada em vez da base da comissão "
 "para calcular esta seção específica."
+
+#. module: sale_commission_rule_base
+#: model:ir.model.fields,help:sale_commission_rule_base.field_commission_item__amount_base_type
+msgid ""
+"If set, this base will be used instead of the commission's "
+"base for calculating this specific item."
+msgstr ""
+"Se definido, esta base será usada em vez da base da comissão "
+"para calcular este item específico."
