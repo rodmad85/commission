@@ -11,6 +11,7 @@ class CommissionSection(models.Model):
         selection=[
             ("gross_amount", "Sale/Invoice Amount"),
             ("net_amount", "Margin (Amount - Cost)"),
+            ("net_amount_deduction", "Net (Gross - Taxes - Card Fee)"),
         ],
         string="Individual Base",
         help="If set, this base will be used instead of the commission's "
@@ -25,6 +26,7 @@ class CommissionItem(models.Model):
         selection=[
             ("gross_amount", "Sale/Invoice Amount"),
             ("net_amount", "Margin (Amount - Cost)"),
+            ("net_amount_deduction", "Net (Gross - Taxes - Card Fee)"),
         ],
         string="Individual Base",
         help="If set, this base will be used instead of the commission's "
@@ -34,6 +36,21 @@ class CommissionItem(models.Model):
 
 class Commission(models.Model):
     _inherit = "commission"
+
+    def _get_deducted_base_amount(self, base, product=None, quantity=0):
+        """Calculate base amount for 'net_amount_deduction' type.
+
+        This is a base implementation. The crm_commissions module provides
+        a more complete implementation that handles:
+        - Line taxes (deduct_taxes / tax_deduction_pct)
+        - Card fee deduction (deduct_card_fee)
+
+        Override this method in crm_commissions for full functionality.
+        """
+        self.ensure_one()
+        # Base implementation: just return the base as-is
+        # The actual deduction logic is in crm_commissions module
+        return base
 
     def calculate_section(self, base, product=None, quantity=0):
         self.ensure_one()
@@ -47,6 +64,11 @@ class Commission(models.Model):
                     # standard_price * quantity, it means that we are selling at
                     # lower price than we bought, so set amount_base to 0
                     section_base = max([0, base - product.standard_price * quantity])
+                elif amount_base_type == "net_amount_deduction":
+                    # Delegate to helper method (overridden by crm_commissions)
+                    section_base = self._get_deducted_base_amount(
+                        base, product, quantity
+                    )
                 return section_base * section.percent / 100.0
         return 0.0
 
@@ -67,6 +89,11 @@ class CommissionLineMixin(models.AbstractModel):
             # For fixed commission, use the commission's base type
             if commission.amount_base_type == "net_amount":
                 subtotal = max([0, subtotal - product.standard_price * quantity])
+            elif commission.amount_base_type == "net_amount_deduction":
+                # Delegate to helper method (overridden by crm_commissions)
+                subtotal = commission._get_deducted_base_amount(
+                    subtotal, product, quantity
+                )
             return subtotal * (commission.fix_qty / 100.0)
         elif commission.commission_type == "section":
             # For section commission, pass product and quantity to calculate_section
@@ -79,6 +106,10 @@ class CommissionLineMixin(models.AbstractModel):
             # This will be overridden by the specific line models that know the item.
             if commission.amount_base_type == "net_amount":
                 subtotal = max([0, subtotal - product.standard_price * quantity])
+            elif commission.amount_base_type == "net_amount_deduction":
+                subtotal = commission._get_deducted_base_amount(
+                    subtotal, product, quantity
+                )
             # Commission item logic is handled in the specific line compute methods
             return 0.0
         return 0.0
@@ -98,6 +129,11 @@ class SaleOrderLineAgent(models.Model):
             amount_base_type = item.amount_base_type or commission.amount_base_type
             if amount_base_type == "net_amount":
                 subtotal = max([0, subtotal - product.standard_price * quantity])
+            elif amount_base_type == "net_amount_deduction":
+                # Delegate to helper method (overridden by crm_commissions)
+                subtotal = commission._get_deducted_base_amount(
+                    subtotal, product, quantity
+                )
             if item.commission_type == "fixed":
                 return subtotal * (item.fixed_amount / 100.0)
             elif item.commission_type == "percentage":
@@ -119,6 +155,11 @@ class AccountInvoiceLineAgent(models.Model):
             amount_base_type = item.amount_base_type or commission.amount_base_type
             if amount_base_type == "net_amount":
                 subtotal = max([0, subtotal - product.standard_price * quantity])
+            elif amount_base_type == "net_amount_deduction":
+                # Delegate to helper method (overridden by crm_commissions)
+                subtotal = commission._get_deducted_base_amount(
+                    subtotal, product, quantity
+                )
             if item.commission_type == "fixed":
                 return subtotal * (item.fixed_amount / 100.0)
             elif item.commission_type == "percentage":

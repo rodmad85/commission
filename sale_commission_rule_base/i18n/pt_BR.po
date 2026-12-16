@@ -35,6 +35,12 @@ msgid "Margin (Amount - Cost)"
 msgstr "Margem (Valor - Custo)"
 
 #. module: sale_commission_rule_base
+#: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_section__amount_base_type__net_amount_deduction
+#: model:ir.model.fields.selection,name:sale_commission_rule_base.selection__commission_item__amount_base_type__net_amount_deduction
+msgid "Net (Gross - Taxes - Card Fee)"
+msgstr "Líquido (Bruto - Impostos - Taxa de Cartão)"
+
+#. module: sale_commission_rule_base
 #: model:ir.model.fields,help:sale_commission_rule_base.field_commission_section__amount_base_type
 msgid ""
 "If set, this base will be used instead of the commission's "
